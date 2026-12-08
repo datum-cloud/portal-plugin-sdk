@@ -21,6 +21,15 @@ export type {
   ResourceQuotaVerdict,
   QuotaIncreaseRequest,
   RequestQuotaIncrease,
+  PluginViewer,
+  PluginViewerValue,
+  PluginMountScope,
+  PluginMount,
+  PluginPlatformFetch,
+  PluginProjectFetch,
+  PluginSessionEventType,
+  PluginSessionEvent,
+  PluginSessionListener,
 } from './types';
 
 export {
@@ -29,6 +38,11 @@ export {
   useResourceWatch,
   useResourceQuota,
   useRequestQuotaIncrease,
+  useViewer,
+  usePluginMount,
+  usePlatformFetch,
+  useProjectFetch,
+  useSessionChange,
 } from './hooks';
 
 export { SDK_NAME, SDK_VERSION } from './version';

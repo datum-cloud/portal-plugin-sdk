@@ -69,6 +69,47 @@ way.
 
 A plugin that calls these hooks must declare `sdk.range: "^1.1.0"`.
 
+## Viewer, mount and session (SDK 1.2.0+)
+
+These hooks are optional host bindings. staff-portal provides all five;
+cloud-portal does not provide them yet. On a host that doesn't provide one,
+the hook throws `<hook>() is not provided by this portal host.`
+
+| Hook                       | Returns                                                                                 |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `useViewer()`              | `{ viewer }`: the signed-in user's `name`, `email` and `displayName`, or `undefined`    |
+| `usePluginMount()`         | The mount's `slug`, `scope` (`platform`, `project` or `service`) and `basePath`         |
+| `usePlatformFetch()`       | A `fetch` to the platform API, outside any project                                      |
+| `useProjectFetch()`        | A `fetch` to a named project's control plane: `projectFetch('p1', path)`                |
+| `useSessionChange(fn)`     | Nothing; calls `fn` with each session event while the component is mounted              |
+
+Session events have the shape `{ type, previous, current }`, where
+`previous` and `current` are user names:
+
+| `type`      | Meaning                                       | What the plugin does                            |
+| ----------- | --------------------------------------------- | ----------------------------------------------- |
+| `checking`  | The host is confirming who is signed in       | Hold writes                                     |
+| `confirmed` | The same user is still signed in              | Send held writes                                |
+| `changed`   | Another user is signed in                     | Discard the previous user's data and held writes |
+| `ended`     | No one is signed in                           | Discard everything; the host signs the user in again |
+
+```tsx
+import { usePluginMount, useSessionChange, useViewer } from '@datum-cloud/portal-plugin-sdk';
+import { Link } from 'react-router';
+
+function Header() {
+  const { viewer } = useViewer();
+  const mount = usePluginMount();
+  useSessionChange((event) => {
+    // Drop what the previous user loaded, e.g. the plugin's own query cache.
+    if (event.type === 'changed' || event.type === 'ended') queryClient.clear();
+  });
+  return <Link to={`${mount?.basePath}/devices`}>Devices for {viewer?.displayName}</Link>;
+}
+```
+
+A plugin that calls these hooks must declare `sdk.range: "^1.2.0"`.
+
 ## Why a singleton, not a normal npm dependency
 
 Plugins are loaded via Module Federation, in the host's own JavaScript realm.
@@ -83,7 +124,9 @@ instance at runtime regardless of what version it was built against.
 
 - `@datum-cloud/portal-plugin-sdk` — the plugin-facing surface: `useProjectContext`,
   `usePluginFetch`, `useResourceWatch`, `useResourceQuota`,
-  `useRequestQuotaIncrease`, and their result types. This is the
+  `useRequestQuotaIncrease`, the 1.2.0 hooks (`useViewer`, `usePluginMount`,
+  `usePlatformFetch`, `useProjectFetch`, `useSessionChange`), and their
+  result types. This is the
   package a plugin repository actually calls.
 - `@datum-cloud/portal-plugin-sdk/host` — host-only wiring
   (`PortalPluginHostProvider`), imported by cloud-portal to supply the real
