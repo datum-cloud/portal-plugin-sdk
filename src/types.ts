@@ -134,6 +134,97 @@ export interface QuotaIncreaseRequest {
 export type RequestQuotaIncrease = (request: QuotaIncreaseRequest) => void;
 
 // ═══════════════════════════════════════════════════════════
+// useViewer() (@since 1.2.0)
+// ═══════════════════════════════════════════════════════════
+
+/** The person signed in to the portal. */
+export interface PluginViewer {
+  /** The Milo User resource name (the session's `sub`). */
+  name: string;
+  email?: string;
+  /** Given and family name, or the email when the user has neither. */
+  displayName: string;
+}
+
+export interface PluginViewerValue {
+  /** `undefined` when the caller has no User record, e.g. a service account. */
+  viewer: PluginViewer | undefined;
+}
+
+// ═══════════════════════════════════════════════════════════
+// usePluginMount() (@since 1.2.0)
+// ═══════════════════════════════════════════════════════════
+
+/** Which of the host's plugin mounts rendered the plugin. */
+export type PluginMountScope = 'platform' | 'project' | 'service';
+
+export interface PluginMount {
+  slug: string;
+  scope: PluginMountScope;
+  /**
+   * The URL the plugin's pages are relative to, e.g. `/plugins/metal` or
+   * `/customers/projects/p1/plugins/metal`. No trailing slash.
+   */
+  basePath: string;
+  /** Set for the `project` scope. */
+  projectName?: string;
+  /** Set for the `service` scope: the Service resource name. */
+  serviceName?: string;
+}
+
+// ═══════════════════════════════════════════════════════════
+// usePlatformFetch() / useProjectFetch() (@since 1.2.0)
+// ═══════════════════════════════════════════════════════════
+
+/**
+ * A `fetch` to the platform API, outside any project, authenticated through
+ * the portal's session. Like `PluginFetch`, `path` is just the Kubernetes API
+ * path; the host picks the base URL and auth.
+ */
+export type PluginPlatformFetch = (path: string, init?: RequestInit) => Promise<Response>;
+
+/**
+ * A `fetch` scoped to a named project's control plane, usable from any mount.
+ * `usePluginFetch()` reaches only the mount's own project; this takes the
+ * project per call.
+ */
+export type PluginProjectFetch = (
+  project: string,
+  path: string,
+  init?: RequestInit
+) => Promise<Response>;
+
+// ═══════════════════════════════════════════════════════════
+// useSessionChange() (@since 1.2.0)
+// ═══════════════════════════════════════════════════════════
+
+/**
+ * What the host learned about the signed-in user.
+ *
+ * - `checking`: the tab was hidden or restored, and the host is confirming who
+ *   is signed in. Hold writes until the next event.
+ * - `confirmed`: the same user is still signed in. Held work may go on.
+ * - `changed`: another user is signed in. Discard everything the previous user
+ *   loaded; never send a held write.
+ * - `ended`: no one is signed in, or the user may no longer use this portal.
+ *   Treat as signed out; the host is already sending the browser to sign in.
+ *
+ * When the host cannot reach the server, no event follows `checking`: the
+ * hold stays while the host retries.
+ */
+export type PluginSessionEventType = 'checking' | 'confirmed' | 'changed' | 'ended';
+
+export interface PluginSessionEvent {
+  type: PluginSessionEventType;
+  /** The user the plugin's data belongs to before this event. */
+  previous: string | null;
+  /** The user signed in after this event (`null` for `checking` and `ended`). */
+  current: string | null;
+}
+
+export type PluginSessionListener = (event: PluginSessionEvent) => void;
+
+// ═══════════════════════════════════════════════════════════
 // Host binding contract
 // ═══════════════════════════════════════════════════════════
 
@@ -151,4 +242,22 @@ export interface PortalPluginHostBindings {
   useResourceQuota(options: UseResourceQuotaOptions): ResourceQuotaVerdict;
   /** @since 1.1.0 */
   useRequestQuotaIncrease(): RequestQuotaIncrease;
+
+  // Optional because not every host provides them (cloud-portal does not
+  // yet). The matching hook throws when its binding is missing.
+
+  /** @since 1.2.0 */
+  useViewer?(): PluginViewerValue;
+  /** @since 1.2.0. Returns `undefined` outside a plugin mount. */
+  usePluginMount?(): PluginMount | undefined;
+  /** @since 1.2.0 */
+  usePlatformFetch?(): PluginPlatformFetch;
+  /** @since 1.2.0 */
+  useProjectFetch?(): PluginProjectFetch;
+  /**
+   * @since 1.2.0. Calls `listener` with every session event while mounted.
+   * The host must call the latest `listener` without resubscribing when its
+   * identity changes.
+   */
+  useSessionChange?(listener: PluginSessionListener): void;
 }
