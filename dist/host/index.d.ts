@@ -1,4 +1,4 @@
-import { _ as PortalPluginHostBindings } from "../types-DxAWrgMn.js";
+import { _ as PortalPluginHostBindings } from "../types-XGJl8ZAC.js";
 import { ReactElement, ReactNode } from "react";
 //#region src/host/index.d.ts
 declare function PortalPluginHostProvider({ bindings, children }: {

@@ -38,7 +38,8 @@ export interface PluginProjectContextValue {
  * default/workloads`) — the host prepends the project-scoped proxy prefix and
  * injects the session's auth. This is the only data path a plugin gets: there
  * is no plugin-declared backend, and a plugin never picks a base URL or auth
- * strategy itself.
+ * strategy itself. The trust and origin rules on {@link PluginPlatformFetch}
+ * apply here too.
  */
 export type PluginFetch = (path: string, init?: RequestInit) => Promise<Response>;
 

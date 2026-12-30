@@ -92,30 +92,32 @@ Session events have the shape `{ type, previous, current }`, where
 | `changed`   | Another user is signed in                     | Discard the previous user's data and held writes |
 | `ended`     | No one is signed in                           | Discard everything; the host signs the user in again |
 
-This page shows the viewer and clears the plugin's data when the user changes:
+This page shows the viewer, and drops the plugin's data when the user changes or
+the page unmounts:
 
 ```tsx
 import { usePluginMount, useSessionChange, useViewer } from '@datum-cloud/portal-plugin-sdk';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router';
-
-// The plugin's own cache. The host shares its react-query module with plugins,
-// so useQueryClient() without this provider returns the host's client, and
-// clearing that would drop the portal's data too.
-const queryClient = new QueryClient();
 
 function Header() {
   const { viewer } = useViewer();
   const mount = usePluginMount();
-  useSessionChange((event) => {
-    // Drop what the previous user loaded.
-    if (event.type === 'changed' || event.type === 'ended') queryClient.clear();
-  });
   if (!mount) return null;
   return <Link to={`${mount.basePath}/devices`}>Devices for {viewer?.displayName}</Link>;
 }
 
 export function DevicesPage() {
+  // The plugin's own cache. The host shares its react-query module with
+  // plugins, so useQueryClient() without this provider returns the host's
+  // client, and clearing that would drop the portal's data too. Created per
+  // mount, because no session event arrives while the page is unmounted.
+  const [queryClient] = useState(() => new QueryClient());
+  useSessionChange((event) => {
+    // Drop what the previous user loaded.
+    if (event.type === 'changed' || event.type === 'ended') queryClient.clear();
+  });
   return (
     <QueryClientProvider client={queryClient}>
       <Header />
@@ -135,17 +137,18 @@ follow for a host:
 - Never let `path` change the origin a request goes to, in the browser or in a
   proxy behind it. The request carries the user's credentials.
 
-A plugin passes an API path such as `/apis/...`, never a URL.
+`usePluginFetch()` carries the same credentials, so both rules apply to it too. A
+plugin passes an API path such as `/apis/...`, never a URL.
 
 ### Host support
 
-| Hooks                                                                                         | staff-portal | cloud-portal |
-| --------------------------------------------------------------------------------------------- | ------------ | ------------ |
-| `useViewer`, `usePluginMount`, `usePlatformFetch`, `useProjectFetch`, `useSessionChange`      | Yes          | Not yet      |
-| Every other hook                                                                              | Yes          | Yes          |
+| Hooks                                                                                         | staff-portal   | cloud-portal |
+| --------------------------------------------------------------------------------------------- | -------------- | ------------ |
+| `useViewer`, `usePluginMount`, `usePlatformFetch`, `useProjectFetch`, `useSessionChange`      | From SDK 1.2.0 | Not yet      |
+| Every other hook                                                                              | Yes            | Yes          |
 
-What a plugin sees on a host without these hooks depends on the host's SDK
-version:
+staff-portal supports the five hooks from its first release on SDK 1.2.0. What a
+plugin sees on a host without them depends on the host's SDK version:
 
 - **Older than 1.2.0:** the host does not load a plugin that declares
   `sdk.range: "^1.2.0"`.

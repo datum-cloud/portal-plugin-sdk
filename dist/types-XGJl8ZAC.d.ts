@@ -27,7 +27,8 @@ interface PluginProjectContextValue {
  * default/workloads`) — the host prepends the project-scoped proxy prefix and
  * injects the session's auth. This is the only data path a plugin gets: there
  * is no plugin-declared backend, and a plugin never picks a base URL or auth
- * strategy itself.
+ * strategy itself. The trust and origin rules on {@link PluginPlatformFetch}
+ * apply here too.
  */
 type PluginFetch = (path: string, init?: RequestInit) => Promise<Response>;
 type PluginWatchEventType = 'ADDED' | 'MODIFIED' | 'DELETED' | 'BOOKMARK' | 'ERROR';
@@ -215,4 +216,4 @@ interface PortalPluginHostBindings {
 }
 //#endregion
 export { UseResourceWatchResult as C, UseResourceWatchOptions as S, PortalPluginHostBindings as _, PluginPlatformFetch as a, ResourceQuotaVerdict as b, PluginProjectFetch as c, PluginSessionEventType as d, PluginSessionListener as f, PluginWatchEventType as g, PluginWatchEvent as h, PluginOrganization as i, PluginQuotaScope as l, PluginViewerValue as m, PluginMount as n, PluginProject as o, PluginViewer as p, PluginMountScope as r, PluginProjectContextValue as s, PluginFetch as t, PluginSessionEvent as u, QuotaIncreaseRequest as v, UseResourceQuotaOptions as x, RequestQuotaIncrease as y };
-//# sourceMappingURL=types-DxAWrgMn.d.ts.map
+//# sourceMappingURL=types-XGJl8ZAC.d.ts.map
