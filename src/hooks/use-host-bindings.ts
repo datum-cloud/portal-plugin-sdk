@@ -23,3 +23,23 @@ export function useHostBindings(hookName: string): PortalPluginHostBindings {
   }
   return bindings;
 }
+
+/** Binding names added after 1.1.0, which a host may leave out. */
+export type OptionalHostBindingName = {
+  [K in keyof PortalPluginHostBindings]-?: undefined extends PortalPluginHostBindings[K] ? K : never;
+}[keyof PortalPluginHostBindings];
+
+/**
+ * The host's implementation of an optional binding. Throws when the host
+ * does not provide it, so a plugin learns at once that it is on a host
+ * without this hook, rather than reading `undefined` as an answer.
+ */
+export function useOptionalHostBinding<K extends OptionalHostBindingName>(
+  name: K
+): NonNullable<PortalPluginHostBindings[K]> {
+  const binding = useHostBindings(name)[name];
+  if (!binding) {
+    throw new Error(`${name}() is not provided by this portal host.`);
+  }
+  return binding as NonNullable<PortalPluginHostBindings[K]>;
+}

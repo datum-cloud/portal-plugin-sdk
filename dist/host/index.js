@@ -6,7 +6,9 @@ import { jsx } from "react/jsx-runtime";
 *
 * Wrap the tree that mounts plugin components (the project layout, or at
 * minimum the plugin catch-all mount) in `<PortalPluginHostProvider>`, and
-* pass real implementations for every hook in `PortalPluginHostBindings`. Because this package is
+* pass real implementations for every required hook in `PortalPluginHostBindings`
+* (the 1.2.0 members are optional; leave out the ones the host does not
+* support, and their hooks throw). Because this package is
 * registered as an eager, singleton Module Federation share (see
 * federation-host.ts's `hostShared()`), a plugin's `useProjectContext()` /
 * `usePluginFetch()` / `useResourceWatch()` / `useResourceQuota()` /

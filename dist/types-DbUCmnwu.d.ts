@@ -104,6 +104,68 @@ interface QuotaIncreaseRequest {
 }
 /** Opens the portal's quota increase request, prefilled for one quota. */
 type RequestQuotaIncrease = (request: QuotaIncreaseRequest) => void;
+/** The person signed in to the portal. */
+interface PluginViewer {
+  /** The Milo User resource name (the session's `sub`). */
+  name: string;
+  email?: string;
+  /** Given and family name, or the email when the user has neither. */
+  displayName: string;
+}
+interface PluginViewerValue {
+  /** `undefined` when the caller has no User record, e.g. a service account. */
+  viewer: PluginViewer | undefined;
+}
+/** Which of the host's plugin mounts rendered the plugin. */
+type PluginMountScope = 'platform' | 'project' | 'service';
+interface PluginMount {
+  slug: string;
+  scope: PluginMountScope;
+  /**
+   * The URL the plugin's pages are relative to, e.g. `/plugins/metal` or
+   * `/customers/projects/p1/plugins/metal`. No trailing slash.
+   */
+  basePath: string;
+  /** Set for the `project` scope. */
+  projectName?: string;
+  /** Set for the `service` scope: the Service resource name. */
+  serviceName?: string;
+}
+/**
+ * A `fetch` to the platform API, outside any project, authenticated through
+ * the portal's session. Like `PluginFetch`, `path` is just the Kubernetes API
+ * path; the host picks the base URL and auth.
+ */
+type PluginPlatformFetch = (path: string, init?: RequestInit) => Promise<Response>;
+/**
+ * A `fetch` scoped to a named project's control plane, usable from any mount.
+ * `usePluginFetch()` reaches only the mount's own project; this takes the
+ * project per call.
+ */
+type PluginProjectFetch = (project: string, path: string, init?: RequestInit) => Promise<Response>;
+/**
+ * What the host learned about the signed-in user.
+ *
+ * - `checking`: the tab was hidden or restored, and the host is confirming who
+ *   is signed in. Hold writes until the next event.
+ * - `confirmed`: the same user is still signed in. Held work may go on.
+ * - `changed`: another user is signed in. Discard everything the previous user
+ *   loaded; never send a held write.
+ * - `ended`: no one is signed in, or the user may no longer use this portal.
+ *   Treat as signed out; the host is already sending the browser to sign in.
+ *
+ * When the host cannot reach the server, no event follows `checking`: the
+ * hold stays while the host retries.
+ */
+type PluginSessionEventType = 'checking' | 'confirmed' | 'changed' | 'ended';
+interface PluginSessionEvent {
+  type: PluginSessionEventType;
+  /** The user the plugin's data belongs to before this event. */
+  previous: string | null;
+  /** The user signed in after this event (`null` for `checking` and `ended`). */
+  current: string | null;
+}
+type PluginSessionListener = (event: PluginSessionEvent) => void;
 /**
  * The real implementations the host supplies behind the plugin-facing hooks.
  * Never imported by a plugin — only by cloud-portal, via `./host`. Shaped as
@@ -118,7 +180,21 @@ interface PortalPluginHostBindings {
   useResourceQuota(options: UseResourceQuotaOptions): ResourceQuotaVerdict;
   /** @since 1.1.0 */
   useRequestQuotaIncrease(): RequestQuotaIncrease;
+  /** @since 1.2.0 */
+  useViewer?(): PluginViewerValue;
+  /** @since 1.2.0. Returns `undefined` outside a plugin mount. */
+  usePluginMount?(): PluginMount | undefined;
+  /** @since 1.2.0 */
+  usePlatformFetch?(): PluginPlatformFetch;
+  /** @since 1.2.0 */
+  useProjectFetch?(): PluginProjectFetch;
+  /**
+   * @since 1.2.0. Calls `listener` with every session event while mounted.
+   * The host must call the latest `listener` without resubscribing when its
+   * identity changes.
+   */
+  useSessionChange?(listener: PluginSessionListener): void;
 }
 //#endregion
-export { PluginQuotaScope as a, PortalPluginHostBindings as c, ResourceQuotaVerdict as d, UseResourceQuotaOptions as f, PluginProjectContextValue as i, QuotaIncreaseRequest as l, UseResourceWatchResult as m, PluginOrganization as n, PluginWatchEvent as o, UseResourceWatchOptions as p, PluginProject as r, PluginWatchEventType as s, PluginFetch as t, RequestQuotaIncrease as u };
-//# sourceMappingURL=types-DUi47Z6F.d.ts.map
+export { UseResourceWatchResult as C, UseResourceWatchOptions as S, PortalPluginHostBindings as _, PluginPlatformFetch as a, ResourceQuotaVerdict as b, PluginProjectFetch as c, PluginSessionEventType as d, PluginSessionListener as f, PluginWatchEventType as g, PluginWatchEvent as h, PluginOrganization as i, PluginQuotaScope as l, PluginViewerValue as m, PluginMount as n, PluginProject as o, PluginViewer as p, PluginMountScope as r, PluginProjectContextValue as s, PluginFetch as t, PluginSessionEvent as u, QuotaIncreaseRequest as v, UseResourceQuotaOptions as x, RequestQuotaIncrease as y };
+//# sourceMappingURL=types-DbUCmnwu.d.ts.map

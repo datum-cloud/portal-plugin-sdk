@@ -1,4 +1,4 @@
-import { a as PluginQuotaScope, d as ResourceQuotaVerdict, f as UseResourceQuotaOptions, i as PluginProjectContextValue, l as QuotaIncreaseRequest, m as UseResourceWatchResult, n as PluginOrganization, o as PluginWatchEvent, p as UseResourceWatchOptions, r as PluginProject, s as PluginWatchEventType, t as PluginFetch, u as RequestQuotaIncrease } from "./types-DUi47Z6F.js";
+import { C as UseResourceWatchResult, S as UseResourceWatchOptions, a as PluginPlatformFetch, b as ResourceQuotaVerdict, c as PluginProjectFetch, d as PluginSessionEventType, f as PluginSessionListener, g as PluginWatchEventType, h as PluginWatchEvent, i as PluginOrganization, l as PluginQuotaScope, m as PluginViewerValue, n as PluginMount, o as PluginProject, p as PluginViewer, r as PluginMountScope, s as PluginProjectContextValue, t as PluginFetch, u as PluginSessionEvent, v as QuotaIncreaseRequest, x as UseResourceQuotaOptions, y as RequestQuotaIncrease } from "./types-DbUCmnwu.js";
 //#region src/hooks/use-project-context.d.ts
 /**
  * The current project and organization the plugin is mounted under. Backed
@@ -51,6 +51,61 @@ declare function useResourceQuota(options: UseResourceQuotaOptions): ResourceQuo
  */
 declare function useRequestQuotaIncrease(): RequestQuotaIncrease;
 //#endregion
+//#region src/hooks/use-viewer.d.ts
+/**
+ * The person signed in to the portal. `viewer` is `undefined` when the caller
+ * has no User record, e.g. a service account.
+ *
+ * Requires SDK 1.2.0. Declare `sdk.range: "^1.2.0"` in the plugin manifest.
+ * Throws on a host that does not provide it.
+ */
+declare function useViewer(): PluginViewerValue;
+//#endregion
+//#region src/hooks/use-plugin-mount.d.ts
+/**
+ * Where the host mounted this plugin: its slug, the mount's scope (platform,
+ * project or service), and `basePath`, the URL the plugin's own links are
+ * relative to. `undefined` when rendered outside a plugin mount.
+ *
+ * Requires SDK 1.2.0. Declare `sdk.range: "^1.2.0"` in the plugin manifest.
+ * Throws on a host that does not provide it.
+ */
+declare function usePluginMount(): PluginMount | undefined;
+//#endregion
+//#region src/hooks/use-platform-fetch.d.ts
+/**
+ * A `fetch` to the platform API, outside any project, authenticated through
+ * the portal's session. Use `usePluginFetch()` for the mount's own project.
+ *
+ * Requires SDK 1.2.0. Declare `sdk.range: "^1.2.0"` in the plugin manifest.
+ * Throws on a host that does not provide it.
+ */
+declare function usePlatformFetch(): PluginPlatformFetch;
+//#endregion
+//#region src/hooks/use-project-fetch.d.ts
+/**
+ * A `fetch` scoped to a named project's control plane, from any mount:
+ * `projectFetch('p1', '/apis/...')`. Use `usePluginFetch()` for the mount's
+ * own project.
+ *
+ * Requires SDK 1.2.0. Declare `sdk.range: "^1.2.0"` in the plugin manifest.
+ * Throws on a host that does not provide it.
+ */
+declare function useProjectFetch(): PluginProjectFetch;
+//#endregion
+//#region src/hooks/use-session-change.d.ts
+/**
+ * Calls `listener` with every session event while the component is mounted:
+ * `checking` (hold writes), `confirmed` (the same user; go on), `changed`
+ * (another user; discard the previous user's data and held writes) and
+ * `ended` (signed out). The host always calls the latest `listener`, so an
+ * inline function is fine.
+ *
+ * Requires SDK 1.2.0. Declare `sdk.range: "^1.2.0"` in the plugin manifest.
+ * Throws on a host that does not provide it.
+ */
+declare function useSessionChange(listener: PluginSessionListener): void;
+//#endregion
 //#region src/version.d.ts
 /**
  * Identity the host and a plugin's manifest both refer to. `SDK_VERSION`
@@ -62,7 +117,7 @@ declare function useRequestQuotaIncrease(): RequestQuotaIncrease;
  * constant is that source of truth on the SDK side.
  */
 declare const SDK_NAME = "@datum-cloud/portal-plugin-sdk";
-declare const SDK_VERSION = "1.1.0";
+declare const SDK_VERSION = "1.2.0";
 //#endregion
-export { type PluginFetch, type PluginOrganization, type PluginProject, type PluginProjectContextValue, type PluginQuotaScope, type PluginWatchEvent, type PluginWatchEventType, type QuotaIncreaseRequest, type RequestQuotaIncrease, type ResourceQuotaVerdict, SDK_NAME, SDK_VERSION, type UseResourceQuotaOptions, type UseResourceWatchOptions, type UseResourceWatchResult, usePluginFetch, useProjectContext, useRequestQuotaIncrease, useResourceQuota, useResourceWatch };
+export { type PluginFetch, type PluginMount, type PluginMountScope, type PluginOrganization, type PluginPlatformFetch, type PluginProject, type PluginProjectContextValue, type PluginProjectFetch, type PluginQuotaScope, type PluginSessionEvent, type PluginSessionEventType, type PluginSessionListener, type PluginViewer, type PluginViewerValue, type PluginWatchEvent, type PluginWatchEventType, type QuotaIncreaseRequest, type RequestQuotaIncrease, type ResourceQuotaVerdict, SDK_NAME, SDK_VERSION, type UseResourceQuotaOptions, type UseResourceWatchOptions, type UseResourceWatchResult, usePlatformFetch, usePluginFetch, usePluginMount, useProjectContext, useProjectFetch, useRequestQuotaIncrease, useResourceQuota, useResourceWatch, useSessionChange, useViewer };
 //# sourceMappingURL=index.d.ts.map
