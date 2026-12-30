@@ -1,4 +1,4 @@
-import { C as UseResourceWatchResult, S as UseResourceWatchOptions, a as PluginPlatformFetch, b as ResourceQuotaVerdict, c as PluginProjectFetch, d as PluginSessionEventType, f as PluginSessionListener, g as PluginWatchEventType, h as PluginWatchEvent, i as PluginOrganization, l as PluginQuotaScope, m as PluginViewerValue, n as PluginMount, o as PluginProject, p as PluginViewer, r as PluginMountScope, s as PluginProjectContextValue, t as PluginFetch, u as PluginSessionEvent, v as QuotaIncreaseRequest, x as UseResourceQuotaOptions, y as RequestQuotaIncrease } from "./types-DbUCmnwu.js";
+import { C as UseResourceWatchResult, S as UseResourceWatchOptions, a as PluginPlatformFetch, b as ResourceQuotaVerdict, c as PluginProjectFetch, d as PluginSessionEventType, f as PluginSessionListener, g as PluginWatchEventType, h as PluginWatchEvent, i as PluginOrganization, l as PluginQuotaScope, m as PluginViewerValue, n as PluginMount, o as PluginProject, p as PluginViewer, r as PluginMountScope, s as PluginProjectContextValue, t as PluginFetch, u as PluginSessionEvent, v as QuotaIncreaseRequest, x as UseResourceQuotaOptions, y as RequestQuotaIncrease } from "./types-XGJl8ZAC.js";
 //#region src/hooks/use-project-context.d.ts
 /**
  * The current project and organization the plugin is mounted under. Backed
@@ -77,6 +77,9 @@ declare function usePluginMount(): PluginMount | undefined;
  * A `fetch` to the platform API, outside any project, authenticated through
  * the portal's session. Use `usePluginFetch()` for the mount's own project.
  *
+ * The fetch acts with the signed-in user's full authority. `path` is an API
+ * path only, never a URL.
+ *
  * Requires SDK 1.2.0. Declare `sdk.range: "^1.2.0"` in the plugin manifest.
  * Throws on a host that does not provide it.
  */
@@ -87,6 +90,9 @@ declare function usePlatformFetch(): PluginPlatformFetch;
  * A `fetch` scoped to a named project's control plane, from any mount:
  * `projectFetch('p1', '/apis/...')`. Use `usePluginFetch()` for the mount's
  * own project.
+ *
+ * The fetch acts with the signed-in user's full authority. `path` is an API
+ * path only, never a URL.
  *
  * Requires SDK 1.2.0. Declare `sdk.range: "^1.2.0"` in the plugin manifest.
  * Throws on a host that does not provide it.

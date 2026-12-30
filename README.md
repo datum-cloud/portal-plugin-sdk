@@ -71,9 +71,8 @@ A plugin that calls these hooks must declare `sdk.range: "^1.1.0"`.
 
 ## Viewer, mount and session (SDK 1.2.0+)
 
-These hooks are optional host bindings. staff-portal provides all five;
-cloud-portal does not provide them yet. On a host that doesn't provide one,
-the hook throws `<hook>() is not provided by this portal host.`
+These five hooks are staff-portal only until cloud-portal binds them too. See
+[Host support](#host-support) for what a plugin sees on a host without them.
 
 | Hook                       | Returns                                                                                 |
 | -------------------------- | --------------------------------------------------------------------------------------- |
@@ -93,20 +92,74 @@ Session events have the shape `{ type, previous, current }`, where
 | `changed`   | Another user is signed in                     | Discard the previous user's data and held writes |
 | `ended`     | No one is signed in                           | Discard everything; the host signs the user in again |
 
+This page shows the viewer, and drops the plugin's data when the user changes or
+the page unmounts:
+
 ```tsx
 import { usePluginMount, useSessionChange, useViewer } from '@datum-cloud/portal-plugin-sdk';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router';
 
 function Header() {
   const { viewer } = useViewer();
   const mount = usePluginMount();
+  if (!mount) return null;
+  return <Link to={`${mount.basePath}/devices`}>Devices for {viewer?.displayName}</Link>;
+}
+
+export function DevicesPage() {
+  // The plugin's own cache. The host shares its react-query module with
+  // plugins, so useQueryClient() without this provider returns the host's
+  // client, and clearing that would drop the portal's data too. Created per
+  // mount, because no session event arrives while the page is unmounted.
+  const [queryClient] = useState(() => new QueryClient());
   useSessionChange((event) => {
-    // Drop what the previous user loaded, e.g. the plugin's own query cache.
+    // Drop what the previous user loaded.
     if (event.type === 'changed' || event.type === 'ended') queryClient.clear();
   });
-  return <Link to={`${mount?.basePath}/devices`}>Devices for {viewer?.displayName}</Link>;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Header />
+    </QueryClientProvider>
+  );
 }
 ```
+
+### Fetch authority
+
+`usePlatformFetch()` and `useProjectFetch()` act with the signed-in user's full
+authority: a plugin can do through them whatever that user can do. Two rules
+follow for a host:
+
+- Load only plugins you trust. The project passed to `useProjectFetch()` picks a
+  control plane; it does not limit what the plugin can reach.
+- Never let `path` change the origin a request goes to, in the browser or in a
+  proxy behind it. The request carries the user's credentials.
+
+`usePluginFetch()` carries the same credentials, so both rules apply to it too. A
+plugin passes an API path such as `/apis/...`, never a URL.
+
+### Host support
+
+| Hooks                                                                                         | staff-portal   | cloud-portal |
+| --------------------------------------------------------------------------------------------- | -------------- | ------------ |
+| `useViewer`, `usePluginMount`, `usePlatformFetch`, `useProjectFetch`, `useSessionChange`      | From SDK 1.2.0 | Not yet      |
+| Every other hook                                                                              | Yes            | Yes          |
+
+staff-portal supports the five hooks from its first release on SDK 1.2.0. What a
+plugin sees on a host without them depends on the host's SDK version:
+
+- **Older than 1.2.0:** the host does not load a plugin that declares
+  `sdk.range: "^1.2.0"`.
+- **1.2.0 or later, hook not bound:** the plugin loads, and calling the hook
+  throws `<hook>() is not provided by this portal host.` during render. Unless
+  the plugin has its own error boundary, the host's boundary catches the error
+  and removes the plugin's content from that part of the page.
+
+`sdk.range` checks the host's SDK version, not which hooks it binds. Until
+cloud-portal binds these hooks, call them only in a plugin built for
+staff-portal.
 
 A plugin that calls these hooks must declare `sdk.range: "^1.2.0"`.
 

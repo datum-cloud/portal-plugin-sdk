@@ -27,7 +27,8 @@ interface PluginProjectContextValue {
  * default/workloads`) — the host prepends the project-scoped proxy prefix and
  * injects the session's auth. This is the only data path a plugin gets: there
  * is no plugin-declared backend, and a plugin never picks a base URL or auth
- * strategy itself.
+ * strategy itself. The trust and origin rules on {@link PluginPlatformFetch}
+ * apply here too.
  */
 type PluginFetch = (path: string, init?: RequestInit) => Promise<Response>;
 type PluginWatchEventType = 'ADDED' | 'MODIFIED' | 'DELETED' | 'BOOKMARK' | 'ERROR';
@@ -135,12 +136,24 @@ interface PluginMount {
  * A `fetch` to the platform API, outside any project, authenticated through
  * the portal's session. Like `PluginFetch`, `path` is just the Kubernetes API
  * path; the host picks the base URL and auth.
+ *
+ * The fetch carries the signed-in user's full authority: whatever the user may
+ * do on the platform API, the plugin can do through it. A host must therefore
+ * load only plugins it trusts.
+ *
+ * The host MUST NOT let `path` change the origin the request goes to, because
+ * the request carries the user's credentials. This holds for every value of
+ * `path`, both in the browser and in any proxy the host forwards through.
  */
 type PluginPlatformFetch = (path: string, init?: RequestInit) => Promise<Response>;
 /**
  * A `fetch` scoped to a named project's control plane, usable from any mount.
  * `usePluginFetch()` reaches only the mount's own project; this takes the
  * project per call.
+ *
+ * The fetch carries the signed-in user's full authority in the named project.
+ * `project` picks a control plane; it is not a permission limit. The trust and
+ * origin rules on {@link PluginPlatformFetch} apply here too.
  */
 type PluginProjectFetch = (project: string, path: string, init?: RequestInit) => Promise<Response>;
 /**
@@ -184,9 +197,15 @@ interface PortalPluginHostBindings {
   useViewer?(): PluginViewerValue;
   /** @since 1.2.0. Returns `undefined` outside a plugin mount. */
   usePluginMount?(): PluginMount | undefined;
-  /** @since 1.2.0 */
+  /**
+   * @since 1.2.0. Carries the user's full authority, and `path` must never
+   * change the request's origin. See {@link PluginPlatformFetch}.
+   */
   usePlatformFetch?(): PluginPlatformFetch;
-  /** @since 1.2.0 */
+  /**
+   * @since 1.2.0. Same authority and origin rules as `usePlatformFetch`. See
+   * {@link PluginProjectFetch}.
+   */
   useProjectFetch?(): PluginProjectFetch;
   /**
    * @since 1.2.0. Calls `listener` with every session event while mounted.
@@ -197,4 +216,4 @@ interface PortalPluginHostBindings {
 }
 //#endregion
 export { UseResourceWatchResult as C, UseResourceWatchOptions as S, PortalPluginHostBindings as _, PluginPlatformFetch as a, ResourceQuotaVerdict as b, PluginProjectFetch as c, PluginSessionEventType as d, PluginSessionListener as f, PluginWatchEventType as g, PluginWatchEvent as h, PluginOrganization as i, PluginQuotaScope as l, PluginViewerValue as m, PluginMount as n, PluginProject as o, PluginViewer as p, PluginMountScope as r, PluginProjectContextValue as s, PluginFetch as t, PluginSessionEvent as u, QuotaIncreaseRequest as v, UseResourceQuotaOptions as x, RequestQuotaIncrease as y };
-//# sourceMappingURL=types-DbUCmnwu.d.ts.map
+//# sourceMappingURL=types-XGJl8ZAC.d.ts.map
